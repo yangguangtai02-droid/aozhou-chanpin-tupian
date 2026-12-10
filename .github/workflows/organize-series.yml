@@ -16,7 +16,7 @@ jobs:
           python3 - <<'EOF'
           import json, os, shutil
 
-          with open('_manifest/manifest_173.json', 'r', encoding='utf-8') as f:
+          with open('_manifest/manifest_173.json', 'r', encoding='utf-8-sig') as f:
               items = json.load(f)
 
           out_root = 'output_by_series'
