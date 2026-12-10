@@ -1,0 +1,47 @@
+name: Organize output_by_series
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  organize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build output_by_series from manifest_173.json
+        run: |
+          python3 - <<'EOF'
+          import json, os, shutil
+
+          with open('_manifest/manifest_173.json', 'r', encoding='utf-8') as f:
+              items = json.load(f)
+
+          out_root = 'output_by_series'
+          if os.path.exists(out_root):
+              shutil.rmtree(out_root)
+          os.makedirs(out_root, exist_ok=True)
+
+          for item in items:
+              slug = item['series_slug']
+              fn = item['filename']
+              src = os.path.join('output_webp', fn)
+              dst_dir = os.path.join(out_root, slug)
+              os.makedirs(dst_dir, exist_ok=True)
+              shutil.copy2(src, os.path.join(dst_dir, fn))
+
+          print(f'Copied {len(items)} files into {len(os.listdir(out_root))} series folders.')
+          EOF
+      - name: Commit output_by_series
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output_by_series
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Populate output_by_series (9 series, 173 WebPs)"
+            git push
+          fi
